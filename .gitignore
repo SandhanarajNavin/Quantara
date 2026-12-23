@@ -14,9 +14,9 @@ venv/
 !.env.example
 
 # Data and artifacts (rebuilt locally)
-data/
-mlruns/
-models/
+/data/
+/mlruns/
+/models/
 *.duckdb
 *.parquet
 

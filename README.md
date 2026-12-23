@@ -3,7 +3,7 @@
 Research and paper-trading platform for **Indian equity swing trading** (NSE, CNC delivery,
 long-only, daily bars). It never places real orders and has no live-trading switch.
 
-Status: **phase 0** (project skeleton). The previous crypto intraday backend is kept in
+Status: **phase 1 done** (daily data layer, see [docs/data-notes.md](docs/data-notes.md)). The previous crypto intraday backend is kept in
 [`backend/`](backend/) until the new package replaces it.
 
 ## Layout
