@@ -72,7 +72,9 @@ def test_accounting_invariants_hold_for_any_prices_and_weights(s) -> None:
 
     eq = result.equity
     assert min(eq["cash"].to_list()) >= -1e-6  # never spends money it does not have
-    assert max((eq["equity"] - eq["cash"] - eq["positions_value"]).abs().to_list()) < 1e-6
+    resid = (eq["equity"] - eq["cash"] - eq["positions_value"]).abs()
+    # relative tolerance: equity can reach 1e10 when random prices spike
+    assert (resid <= 1e-9 * eq["equity"].abs() + 1e-6).all()
     assert (eq["equity"] > 0).all()
     if not result.trades.is_empty():
         assert min(result.trades["costs"].to_list()) >= 0
