@@ -60,7 +60,7 @@ def kinds(issues) -> set[str]:
 # ---- universe & calendar ----
 def test_real_universe_loads_and_is_unique() -> None:
     universe = load_universe("nifty50")
-    assert len(universe) == 49  # TMPV excluded until its demerger adjustment exists
+    assert len(universe) == 50
     assert all(i.yahoo_symbol.endswith(".NS") for i in universe)
 
 

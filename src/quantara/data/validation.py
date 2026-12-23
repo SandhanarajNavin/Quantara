@@ -25,6 +25,10 @@ Severity = Literal["error", "warning"]
 # larger one-day move with no corporate action is suspicious data.
 EXTREME_RETURN_THRESHOLD = 0.25
 
+# Split/bonus ratios whose unadjusted signature (a ~1/k one-day drop) we refuse to accept.
+# Ratios below 1.5 are excluded: a -20% to -25% day can be a genuine circuit-limit crash.
+_SPLIT_RATIOS = (1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0)
+
 
 @dataclass(frozen=True)
 class Issue:
@@ -160,6 +164,25 @@ def check_integrity(
                 len(extreme),
                 _sample(extreme["date"].to_list()),
                 detail=f"|1-day return| > {EXTREME_RETURN_THRESHOLD:.0%} without a split",
+            )
+        )
+
+    # A one-day step of about 1/k (k = a common split ratio) with no split event means a
+    # split or bonus was missed or mis-dated in the source. Prices before it would be
+    # k times too high, which silently corrupts every return, so this blocks the symbol.
+    unexplained_step = returns.filter(
+        (pl.col("splits") == 0)
+        & pl.any_horizontal(*[((pl.col("ret") + 1) * k - 1).abs() < 0.03 for k in _SPLIT_RATIOS])
+    )
+    if not unexplained_step.is_empty():
+        issues.append(
+            Issue(
+                symbol,
+                "possible_unadjusted_split",
+                "error",
+                len(unexplained_step),
+                _sample(unexplained_step["date"].to_list()),
+                detail="close steps by ~1/k with no split event; add a manual adjustment",
             )
         )
 

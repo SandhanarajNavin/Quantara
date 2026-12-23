@@ -16,6 +16,11 @@ from quantara.core.paths import RUNS_DIR
 from quantara.data.calendar import TradingCalendar
 from quantara.data.cleaning import drop_stale_non_trading_bars, flag_stale_bars
 from quantara.data.corporate_actions import add_adj_factor
+from quantara.data.manual_adjustments import (
+    ManualAdjustment,
+    apply_manual_adjustments,
+    load_manual_adjustments,
+)
 from quantara.data.sources.yahoo import fetch_daily
 from quantara.data.store import DataStore
 from quantara.data.universe import BENCHMARK, Instrument
@@ -109,6 +114,7 @@ def _validate_and_store(
     fetch_error: str | None,
     store: DataStore,
     calendar: TradingCalendar,
+    adjustments: list[ManualAdjustment],
     *,
     is_benchmark: bool = False,
 ) -> SymbolResult:
@@ -116,7 +122,20 @@ def _validate_and_store(
     if fetch_error:
         return result
     dropped = 0
+    adjustment_issues: list[Issue] = []
     if not bars.is_empty():
+        bars, outcomes = apply_manual_adjustments(bars, adjustments)
+        for outcome in outcomes:
+            adjustment_issues.append(
+                Issue(
+                    inst.symbol,
+                    "manual_adjustment" if outcome.applied else "manual_adjustment_skipped",
+                    "warning",
+                    1,
+                    (outcome.adjustment.adjust_before.isoformat(),),
+                    detail=outcome.detail[:300],
+                )
+            )
         bars, dropped = drop_stale_non_trading_bars(flag_stale_bars(bars), calendar)
     result.rows = len(bars)
     if not bars.is_empty():
@@ -129,6 +148,7 @@ def _validate_and_store(
         expected_last=calendar.last,
         gaps_are_errors=not is_benchmark,
     )
+    result.issues.extend(adjustment_issues)
     if dropped:
         result.issues.append(
             Issue(
@@ -151,6 +171,7 @@ def backfill(
     store: DataStore | None = None,
     fetcher: Fetcher = default_fetcher,
     now: datetime | None = None,
+    adjustments: list[ManualAdjustment] | None = None,
 ) -> IngestReport:
     """Download, validate and store history for the benchmark and every instrument.
 
@@ -170,8 +191,16 @@ def backfill(
         bench["date"].to_list(), [bars for _, bars, err in fetched if not err]
     )
 
-    results = [_validate_and_store(BENCHMARK, bench, None, store, calendar, is_benchmark=True)]
+    adjustments = load_manual_adjustments() if adjustments is None else adjustments
+    results = [
+        _validate_and_store(BENCHMARK, bench, None, store, calendar, adjustments, is_benchmark=True)
+    ]
     for inst, bars, err in fetched:
-        results.append(_validate_and_store(inst, bars, err, store, calendar))
-        log.info("ingested %s: %d rows, %d issues", inst.symbol, results[-1].rows, len(results[-1].issues))
+        results.append(_validate_and_store(inst, bars, err, store, calendar, adjustments))
+        log.info(
+            "ingested %s: %d rows, %d issues",
+            inst.symbol,
+            results[-1].rows,
+            len(results[-1].issues),
+        )
     return IngestReport(start=start.isoformat(), results=results)

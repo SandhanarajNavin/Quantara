@@ -1,0 +1,22 @@
+# Differences between our data and NSE Bhavcopy that have been investigated and accepted.
+# The Bhavcopy cross-check reports these separately and does not fail on them.
+# Add an entry only after looking at the cause, and always say what the cause is.
+differences:
+  - symbol: RELIANCE
+    date: 2023-07-20
+    reason: >-
+      Jio Financial Services demerger. Yahoo adjusts earlier prices for it but records no
+      split event, so our return is -0.12% against NSE's raw -7.81%. Yahoo's adjustment
+      factor may differ slightly from the exchange's.
+
+  - symbol: CIPLA
+    date: 2025-05-02
+    reason: >-
+      Yahoo's close was 1514.5 against NSE's official close of 1525.6 (0.7% apart). Not
+      corporate-action related: Yahoo sometimes reports the last traded price rather than
+      NSE's closing price (volume-weighted over the last 30 minutes).
+
+  - symbol: JSWSTEEL
+    date: 2025-05-02
+    reason: >-
+      Same cause as CIPLA on this date: Yahoo 967.5 against NSE's official close 973.2.

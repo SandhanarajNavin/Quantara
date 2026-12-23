@@ -83,9 +83,18 @@ def fetch_daily(
                 auto_adjust=False,
                 actions=True,
             )
-            return normalize_yahoo_frame(raw, symbol)
+            frame = normalize_yahoo_frame(raw, symbol)
+            if not frame.is_empty():
+                return frame
+            # yfinance reports many failures (rate limits, timeouts) as an empty frame
+            # instead of raising, so an empty result is retried like an error.
+            last_error = RuntimeError("empty result")
+            log.warning("fetch %s returned no rows (attempt %d/%d)", yahoo_symbol, attempt, retries)
         except Exception as exc:  # network and parsing errors are all retryable here
             last_error = exc
             log.warning("fetch %s failed (attempt %d/%d): %s", yahoo_symbol, attempt, retries, exc)
+        if attempt < retries:
             time.sleep(backoff_seconds * attempt)
+    if isinstance(last_error, RuntimeError) and str(last_error) == "empty result":
+        return empty_ohlcv()  # persistently empty: let validation report no_data
     raise RuntimeError(f"could not fetch {yahoo_symbol}: {last_error}") from last_error
