@@ -104,3 +104,13 @@ def equal_weight_universe(
     picks = _on_dates(_eligible(features, min_value), rebalance_dates)
     weight = 1.0 / pl.len().over("date")
     return picks.select("date", "symbol", weight.alias("weight")).cast(TARGET_SCHEMA)
+
+
+def score_topn(scores: pl.DataFrame, rebalance_dates: list, n: int = 10) -> pl.DataFrame:
+    """Hold the `n` highest model scores on each rebalance date, equal weight.
+
+    `scores` must be out-of-sample (see ml.walkforward); the model never sees these dates.
+    """
+    df = _on_dates(scores, rebalance_dates)
+    picks = df.filter(pl.col("score").rank("ordinal", descending=True).over("date") <= n)
+    return _equal_weight(picks, 1.0 / n)

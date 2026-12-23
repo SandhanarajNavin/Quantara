@@ -9,7 +9,9 @@ description = "Research and paper-trading platform for Indian equity swing tradi
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "catboost>=1.2",
     "duckdb>=1.0",
+    "lightgbm>=4.5",
     "pandas>=2.2",
     "pandera[polars]>=0.20",
     "polars>=1.0",
