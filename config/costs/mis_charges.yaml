@@ -1,0 +1,24 @@
+# Cost schedule for NSE equity INTRADAY (MIS), long and short, square-off the same day.
+#
+# IMPORTANT: typical discount-broker rates, UNVERIFIED and subject to change. Check the contract
+# note of the broker you will actually use before trusting any intraday backtest.
+# Percentages are in percent (0.025 means 0.025%).
+name: typical-discount-broker-mis
+as_of: "2025 (unverified for later dates)"
+
+brokerage:
+  pct: 0.03              # 0.03% of turnover ...
+  flat_per_order: 0.0
+  cap_per_order: 20.0    # ... capped at Rs 20 per executed order
+
+stt_pct_buy: 0.0         # intraday STT is charged on the sell side only
+stt_pct_sell: 0.025
+exchange_txn_pct: 0.00297
+sebi_fee_pct: 0.0001
+stamp_duty_pct_buy: 0.003
+gst_pct: 18.0
+dp_charge_per_sell_scrip: 0.0   # no demat debit for same-day square-off
+
+# Intraday fills on 1-10 minute bars are less forgiving than daily opens; 5 bps per fill is a
+# floor for liquid NIFTY 50 names at small size.
+slippage_bps: 5.0

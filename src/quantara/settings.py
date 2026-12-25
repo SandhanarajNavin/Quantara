@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     benchmark_symbol: str = "^NSEI"
     paper_initial_capital_inr: float = Field(default=1_000_000.0, gt=0)
 
+    # Optional Kite Connect credentials for market data (read from env, never committed).
+    kite_api_key: str | None = None
+    kite_access_token: str | None = None
+
     # LLM provider for the agent layer (keys come from the environment, never from code).
     ai_provider: Literal["gemini", "groq", "ollama", "anthropic", "openai"] = "gemini"
     ai_model_name: str = "gemini-2.0-flash"
