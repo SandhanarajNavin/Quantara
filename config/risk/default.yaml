@@ -1,0 +1,23 @@
+# Hard risk limits. The engine enforces these deterministically; no model or agent can override
+# them. Percentages are fractions of equity (0.01 = 1%). Starting values are deliberately tight:
+# loosen them only after paper-trading results justify it.
+stop_loss_pct: 0.01             # exit a position when it loses this much from entry
+take_profit_pct: 0.02           # exit a position when it gains this much from entry
+max_position_pct: 0.10          # one position's value, as a share of equity
+max_open_positions: 5
+max_gross_exposure_pct: 1.0     # total long+short value; 1.0 = no leverage
+allow_short: false
+
+daily_loss_limit_pct: 0.02      # halt and liquidate when the day's P&L reaches -2% of start equity
+daily_profit_target_pct: 0.03   # halt and liquidate to lock in a +3% day; null = disabled
+max_orders_per_day: 100
+
+# Times are IST wall-clock. No new entries after entry_cutoff; everything is closed by square_off.
+session_open: "09:15"
+entry_cutoff: "15:00"
+square_off: "15:15"
+time_limit_minutes: null        # halt this many minutes after the engine starts; null = disabled
+
+# Optional per-symbol price band [min, max]. A price outside the band blocks entries and
+# triggers an exit of any open position in that symbol.
+price_bands: {}

@@ -3,7 +3,8 @@
 Research and paper-trading platform for **Indian equity swing trading** (NSE, CNC delivery,
 long-only, daily bars). It never places real orders and has no live-trading switch.
 
-Status: **point-in-time universe done** ([docs/universe-notes.md](docs/universe-notes.md));
+Status: **risk engine done** ([docs/risk-notes.md](docs/risk-notes.md));
+point-in-time universe done ([docs/universe-notes.md](docs/universe-notes.md));
 phase 4 is walk-forward ML, see [docs/ml-notes.md](docs/ml-notes.md);
 phase 3 is features + baseline strategies, see [docs/strategy-notes.md](docs/strategy-notes.md);
 phase 2 is the cost-aware backtester, see [docs/backtest-notes.md](docs/backtest-notes.md);
