@@ -52,3 +52,14 @@ The index-membership bias was worth about 7-12 points a year. After removing it:
 
 Still unverified: cost rates, dividends in the benchmark, the change-history audit, and the three
 missing stocks. One out-of-sample path, no tuning.
+
+## Swap-list audit and the HDFC/CAIRN/LTIM price gap (2026-12-26)
+
+- The swap list was checked against news and NSE Indices press releases through search for
+  2016-2023; see the header of `config/universe/nifty50_changes.yaml` for what is confirmed
+  and what is weaker. 2024-2026 rows are still only spot-checked.
+- HDFC (member until 2023-07-12), CAIRN (until 2016-03-31) and LTIM (2023-07-13 to 2024-09-29)
+  still have no prices. Skipped on purpose: Bhavcopy prices are unadjusted and HDFC split in
+  2021, so a fill would need a hand-built adjustment that we cannot cross-check. Effect: about
+  49 of 50 members have data on a typical day, so results are slightly optimistic for HDFC-era
+  returns and slightly noisy. Not fixed.

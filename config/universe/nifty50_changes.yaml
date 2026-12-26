@@ -1,8 +1,18 @@
 # NIFTY 50 constituent replacements since the start of our data (2016).
 #
 # Source: Wikipedia "NIFTY 50 > List of replacements since 2005" (retrieved 2026-12-26), which
-# cites NSE Indices circulars. Spot-checked against news for 2023-2025; NOT yet verified
-# against every NSE circular. Treat as high-confidence but unaudited.
+# cites NSE Indices circulars.
+#
+# Audit 2026-12-26 (news + NSE Indices press-release search, not the PDFs themselves):
+#   Confirmed names and dates: 2016-04-01 (Cairn/PNB/Vedanta out; Aurobindo/Infratel/Eicher in),
+#   2017-03-31, 2017-09-29 (sets; exit/entry pairing from one secondary source), 2018-04-02,
+#   2018-09-28, 2019-03-29, 2019-09-27, 2020-03-19 (Yes Bank, accelerated from 03-27),
+#   2020-07-31, 2020-09-25, 2021-03-31, 2022-03-31, 2022-09-30 (one source says 09-29),
+#   2023-07-13 (HDFC merger; one source says 07-12, which is last day vs first day).
+#   Weaker: 2017-05-26 (Grasim out confirmed by NSE circular listing; Vedanta as the entrant
+#   from a secondary table only). 2024-2026 rows rely on the earlier spot-check, not this audit.
+# Pairings (which `out` goes with which `in`) do not affect membership, only the set does.
+# Remaining uncertainty is the exact effective date within about one trading day.
 #
 # `date` is the first day the included stock is in the index (NSE "w.e.f." date); the excluded
 # stock's last day is the previous trading day. Symbols are the keys used in our data store.
