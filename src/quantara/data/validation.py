@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import date
+from pathlib import Path
 from typing import Literal
 
 import pandera.errors
@@ -92,6 +93,7 @@ def check_integrity(
     *,
     expected_last: date | None = None,
     gaps_are_errors: bool = True,
+    confirmed_real_moves: frozenset[date] = frozenset(),
 ) -> list[Issue]:
     """Market-aware checks on one symbol's rows (already sorted or not; we sort here).
 
@@ -172,6 +174,7 @@ def check_integrity(
     # k times too high, which silently corrupts every return, so this blocks the symbol.
     unexplained_step = returns.filter(
         (pl.col("splits") == 0)
+        & ~pl.col("date").is_in(list(confirmed_real_moves))
         & pl.any_horizontal(*[((pl.col("ret") + 1) * k - 1).abs() < 0.03 for k in _SPLIT_RATIOS])
     )
     if not unexplained_step.is_empty():
@@ -222,11 +225,32 @@ def validate_symbol(
     *,
     expected_last: date | None = None,
     gaps_are_errors: bool = True,
+    confirmed_real_moves: frozenset[date] = frozenset(),
 ) -> list[Issue]:
     issues = check_schema(df, symbol) if not df.is_empty() else []
     issues.extend(
         check_integrity(
-            df, symbol, calendar, expected_last=expected_last, gaps_are_errors=gaps_are_errors
+            df,
+            symbol,
+            calendar,
+            expected_last=expected_last,
+            gaps_are_errors=gaps_are_errors,
+            confirmed_real_moves=confirmed_real_moves,
         )
     )
     return issues
+
+
+def load_confirmed_real_moves(path: Path | None = None) -> dict[str, frozenset[date]]:
+    """symbol -> dates of confirmed real large drops (config/corporate_actions)."""
+    import yaml
+
+    from quantara.core.paths import CONFIG_DIR
+
+    path = path or CONFIG_DIR / "corporate_actions" / "confirmed_real_moves.yaml"
+    if not path.exists():
+        return {}
+    out: dict[str, set[date]] = {}
+    for m in yaml.safe_load(path.read_text(encoding="utf-8")).get("moves", []):
+        out.setdefault(m["symbol"], set()).add(m["date"])
+    return {k: frozenset(v) for k, v in out.items()}

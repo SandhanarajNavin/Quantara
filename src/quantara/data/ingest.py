@@ -24,7 +24,7 @@ from quantara.data.manual_adjustments import (
 from quantara.data.sources.yahoo import fetch_daily
 from quantara.data.store import DataStore
 from quantara.data.universe import BENCHMARK, Instrument
-from quantara.data.validation import Issue, validate_symbol
+from quantara.data.validation import Issue, load_confirmed_real_moves, validate_symbol
 
 log = logging.getLogger(__name__)
 
@@ -147,6 +147,7 @@ def _validate_and_store(
         calendar,
         expected_last=calendar.last,
         gaps_are_errors=not is_benchmark,
+        confirmed_real_moves=load_confirmed_real_moves().get(inst.symbol, frozenset()),
     )
     result.issues.extend(adjustment_issues)
     if dropped:

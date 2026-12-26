@@ -1,0 +1,8 @@
+# Large one-day price drops that are REAL market events, not missed splits. The validator blocks
+# a symbol when a one-day step looks like a clean split ratio with no split event; list a
+# (symbol, date) here only after confirming it against NSE data or reliable news.
+moves:
+  - {symbol: IDEA,       date: 2020-03-18, note: "-35%: Supreme Court AGR dues ruling; NSE prev_close 4.85 -> 3.15"}
+  - {symbol: IBULHSGFIN, date: 2019-09-30, note: "-34%: lender-sector credit scare; next-day NSE move +4.57% matches Yahoo +4.6%"}
+  - {symbol: IBULHSGFIN, date: 2020-03-19, note: "-34%: March 2020 crash; NSE prev_close 135.45 on this date"}
+  - {symbol: ZEEL,       date: 2024-01-23, note: "-34%: Sony merger terminated; NSE prev_close 231.40"}

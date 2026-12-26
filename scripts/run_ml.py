@@ -20,6 +20,7 @@ from quantara.backtest.costs import CncCostModel, load_cost_schedule
 from quantara.backtest.engine import run_backtest
 from quantara.backtest.metrics import compute_metrics
 from quantara.backtest.prices import load_price_panel
+from quantara.data.membership import current_members_only, load_spells, point_in_time
 from quantara.data.store import DataStore
 from quantara.data.universe import BENCHMARK
 from quantara.features.technical import compute_features
@@ -40,9 +41,33 @@ def line(name: str, m) -> str:
     )
 
 
+NOTE = (
+    "\nNOTE ({}): unverified cost rates, price-only index. 'current' applies today's NIFTY 50 to "
+    "the past (survivorship-biased). 'pit' uses index membership on each date, but HDFC, CAIRN and "
+    "LTIM have no Yahoo prices, so about 1 of 50 members per day is missing."
+)
+
+
+def restrict_universe(feats: pl.DataFrame, mode: str, today: date) -> pl.DataFrame:
+    """pit = only stocks that were NIFTY 50 members on each date; current = today's 50 always."""
+    spells = load_spells()
+    out = (
+        point_in_time(feats, spells)
+        if mode == "pit"
+        else current_members_only(feats, spells, today)
+    )
+    per_day = out.group_by("date").len()["len"].to_numpy()
+    print(
+        f"universe '{mode}': {out['symbol'].n_unique()} symbols, "
+        f"avg {per_day.mean():.1f} stocks with data per day"
+    )
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--first-test-year", default=2019, type=int)
+    parser.add_argument("--universe", choices=["pit", "current"], default="pit")
     parser.add_argument("--capital", default=1_000_000.0, type=float)
     args = parser.parse_args()
 
@@ -51,7 +76,9 @@ def main() -> int:
     bars = store.read_ohlcv([*symbols, BENCHMARK.symbol])
     feats_all = compute_features(bars)
     index_feats = feats_all.filter(pl.col("symbol") == BENCHMARK.symbol)
-    feats = feats_all.filter(pl.col("symbol") != BENCHMARK.symbol)
+    feats = restrict_universe(
+        feats_all.filter(pl.col("symbol") != BENCHMARK.symbol), args.universe, date.today()
+    )
     stocks = bars.filter(pl.col("symbol") != BENCHMARK.symbol)
     data = build_dataset(feats, index_feats, add_forward_labels(stocks))
     last_year = data["date"].max().year
@@ -91,7 +118,7 @@ def main() -> int:
         results[name] = res
         print(line(name, compute_metrics(res.equity, args.capital)))
     print(line("NIFTY 50 index (price)", compute_metrics(index_eq, args.capital)))
-    print("\nNOTE: out-of-sample years only; survivorship-biased universe, unverified costs.")
+    print(NOTE.format(args.universe))
     return 0
 
 

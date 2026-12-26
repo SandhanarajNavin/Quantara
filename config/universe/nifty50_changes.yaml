@@ -1,0 +1,45 @@
+# NIFTY 50 constituent replacements since the start of our data (2016).
+#
+# Source: Wikipedia "NIFTY 50 > List of replacements since 2005" (retrieved 2026-12-26), which
+# cites NSE Indices circulars. Spot-checked against news for 2023-2025; NOT yet verified
+# against every NSE circular. Treat as high-confidence but unaudited.
+#
+# `date` is the first day the included stock is in the index (NSE "w.e.f." date); the excluded
+# stock's last day is the previous trading day. Symbols are the keys used in our data store.
+# Walking these backwards from the current 50 reconstructs membership at any earlier date;
+# `quantara.data.membership` checks every swap is consistent while doing so.
+as_of: "2026-12-26"
+# Constituents as of `as_of` (Wikipedia current-constituents table; 50 symbols).
+current: [ADANIENT, ADANIPORTS, APOLLOHOSP, ASIANPAINT, AXISBANK, BAJAJ-AUTO, BAJAJFINSV, BAJFINANCE, BEL, BHARTIARTL, BSE, CIPLA, COALINDIA, DRREDDY, EICHERMOT, ETERNAL, GRASIM, HCLTECH, HDFCBANK, HDFCLIFE, HINDALCO, HINDUNILVR, ICICIBANK, INDIGO, INFY, ITC, JIOFIN, JSWSTEEL, KOTAKBANK, LT, M&M, MARUTI, MAXHEALTH, NESTLEIND, NTPC, ONGC, POWERGRID, RELIANCE, SBILIFE, SBIN, SHRIRAMFIN, SUNPHARMA, TATACONSUM, TATASTEEL, TCS, TECHM, TITAN, TMPV, TRENT, ULTRACEMCO]
+changes:
+  - {date: 2016-04-01, out: CAIRN,       in: AUROPHARMA}
+  - {date: 2016-04-01, out: PNB,         in: INFRATEL}
+  - {date: 2016-04-01, out: VEDL,        in: EICHERMOT}
+  - {date: 2017-03-31, out: BHEL,        in: IBULHSGFIN}
+  - {date: 2017-03-31, out: IDEA,        in: IOC}
+  - {date: 2017-05-26, out: GRASIM,      in: VEDL}
+  - {date: 2017-09-29, out: ACC,         in: BAJFINANCE}
+  - {date: 2017-09-29, out: BANKBARODA,  in: HINDPETRO}
+  - {date: 2017-09-29, out: TATAPOWER,   in: UPL}
+  - {date: 2018-04-02, out: AMBUJACEM,   in: BAJAJFINSV}
+  - {date: 2018-04-02, out: AUROPHARMA,  in: GRASIM}
+  - {date: 2018-04-02, out: BOSCHLTD,    in: TITAN}
+  - {date: 2018-09-28, out: LUPIN,       in: JSWSTEEL}
+  - {date: 2019-03-29, out: HINDPETRO,   in: BRITANNIA}
+  - {date: 2019-09-27, out: IBULHSGFIN,  in: NESTLEIND}
+  - {date: 2020-03-19, out: YESBANK,     in: SHREECEM}
+  - {date: 2020-07-31, out: VEDL,        in: HDFCLIFE}
+  - {date: 2020-09-25, out: ZEEL,        in: SBILIFE}
+  - {date: 2020-09-25, out: INFRATEL,    in: DIVISLAB}
+  - {date: 2021-03-31, out: GAIL,        in: TATACONSUM}
+  - {date: 2022-03-31, out: IOC,         in: APOLLOHOSP}
+  - {date: 2022-09-30, out: SHREECEM,    in: ADANIENT}
+  - {date: 2023-07-13, out: HDFC,        in: LTIM}
+  - {date: 2024-03-28, out: UPL,         in: SHRIRAMFIN}
+  - {date: 2024-09-30, out: DIVISLAB,    in: BEL}
+  - {date: 2024-09-30, out: LTIM,        in: TRENT}
+  - {date: 2025-03-28, out: BPCL,        in: JIOFIN}
+  - {date: 2025-03-28, out: BRITANNIA,   in: ETERNAL}
+  - {date: 2025-09-30, out: HEROMOTOCO,  in: INDIGO}
+  - {date: 2025-09-30, out: INDUSINDBK,  in: MAXHEALTH}
+  - {date: 2026-09-30, out: WIPRO,       in: BSE}

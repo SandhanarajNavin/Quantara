@@ -21,6 +21,7 @@ from quantara.backtest.costs import CncCostModel, load_cost_schedule
 from quantara.backtest.engine import run_backtest
 from quantara.backtest.metrics import annual_turnover, compute_metrics
 from quantara.backtest.prices import load_price_panel
+from quantara.data.membership import current_members_only, load_spells, point_in_time
 from quantara.data.store import DataStore
 from quantara.data.universe import BENCHMARK
 from quantara.features.technical import compute_features
@@ -48,9 +49,33 @@ def line(name: str, m) -> str:
     )
 
 
+NOTE = (
+    "\nNOTE ({}): unverified cost rates, price-only index. 'current' applies today's NIFTY 50 to "
+    "the past (survivorship-biased). 'pit' uses index membership on each date, but HDFC, CAIRN and "
+    "LTIM have no Yahoo prices, so about 1 of 50 members per day is missing."
+)
+
+
+def restrict_universe(feats: pl.DataFrame, mode: str, today: date) -> pl.DataFrame:
+    """pit = only stocks that were NIFTY 50 members on each date; current = today's 50 always."""
+    spells = load_spells()
+    out = (
+        point_in_time(feats, spells)
+        if mode == "pit"
+        else current_members_only(feats, spells, today)
+    )
+    per_day = out.group_by("date").len()["len"].to_numpy()
+    print(
+        f"universe '{mode}': {out['symbol'].n_unique()} symbols, "
+        f"avg {per_day.mean():.1f} stocks with data per day"
+    )
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", default="2016-01-04", type=date.fromisoformat)
+    parser.add_argument("--universe", choices=["pit", "current"], default="pit")
     parser.add_argument("--capital", default=1_000_000.0, type=float)
     args = parser.parse_args()
 
@@ -65,8 +90,10 @@ def main() -> int:
     panel = load_price_panel(store, symbols, start=args.start)
     dates = [d for d in month_end_dates(panel["date"]) if d >= args.start]
     # features were computed on full history; only then cut to the backtest window
-    full_hist = feats_all.filter(
-        (pl.col("symbol") != BENCHMARK.symbol) & (pl.col("date") >= args.start)
+    full_hist = restrict_universe(
+        feats_all.filter((pl.col("symbol") != BENCHMARK.symbol) & (pl.col("date") >= args.start)),
+        args.universe,
+        date.today(),
     )
 
     strategies = {
@@ -110,7 +137,7 @@ def main() -> int:
             sm = compute_metrics(sub, args.capital)
             cells.append(f"{name}: {sm.cagr:+.1%}/{sm.max_drawdown:.0%}")
         print(f"{label:<10} " + " | ".join(cells))
-    print("\nNOTE: survivorship-biased universe, unverified costs, price-only index.")
+    print(NOTE.format(args.universe))
     return 0
 
 

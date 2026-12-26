@@ -20,3 +20,10 @@ differences:
     date: 2025-05-02
     reason: >-
       Same cause as CIPLA on this date: Yahoo 967.5 against NSE's official close 973.2.
+
+  - symbol: BHARTIARTL
+    date: 2021-09-27
+    reason: >-
+      Our return -0.44% against NSE's -2.28% (1.8% apart) on what is probably the ex-date of
+      Bharti Airtel's 2021 rights issue: Yahoo adjusts history for it, NSE's PREV_CLOSE does
+      not. Probable cause, not independently confirmed against the NSE corporate-action file.

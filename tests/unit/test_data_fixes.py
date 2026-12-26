@@ -134,6 +134,22 @@ def test_unadjusted_split_is_an_error() -> None:
     assert ("possible_unadjusted_split", "error") in kinds
 
 
+def test_confirmed_real_move_is_not_blocked_but_other_dates_still_are() -> None:
+    df = bars("ABC", stepped_series(1.5))
+    ok = check_integrity(df, "ABC", CAL, confirmed_real_moves=frozenset({DAYS[20]}))
+    assert "possible_unadjusted_split" not in {i.kind for i in ok}
+    other = check_integrity(df, "ABC", CAL, confirmed_real_moves=frozenset({DAYS[5]}))
+    assert "possible_unadjusted_split" in {i.kind for i in other}
+
+
+def test_shipped_confirmed_real_moves_load() -> None:
+    from quantara.data.validation import load_confirmed_real_moves
+
+    moves = load_confirmed_real_moves()
+    assert date(2024, 1, 23) in moves["ZEEL"]
+    assert date(2020, 3, 18) in moves["IDEA"]
+
+
 def test_adjusted_split_with_event_is_fine() -> None:
     df = bars("ABC", stepped_series(1.5)).with_columns(
         pl.when(pl.col("date") == DAYS[20]).then(1.5).otherwise(0.0).alias("splits")
