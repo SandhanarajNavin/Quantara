@@ -1,0 +1,19 @@
+# Risk profile for the daily swing strategy (positions held for weeks, run once per day).
+# Looser stop than the intraday profile, no intraday square-off (set to the end of day so it never
+# fires from a once-a-day run), and no profit target.
+stop_loss_pct: 0.12
+take_profit_pct: 1.0
+max_position_pct: 0.12
+max_open_positions: 12
+max_gross_exposure_pct: 1.0
+allow_short: false
+
+daily_loss_limit_pct: 0.05
+daily_profit_target_pct: null
+max_orders_per_day: 200
+
+session_open: "09:15"
+entry_cutoff: "15:29"
+square_off: "23:59"
+time_limit_minutes: null
+price_bands: {}
