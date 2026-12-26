@@ -43,3 +43,25 @@ large (volatility breakouts, events), or holding longer.
 2. Intraday event-driven backtester with stop-loss, profit target, daily loss limit, forced 15:15
    square-off, next-bar fills.
 3. Risk engine and paper executor, then the Kite order adapter, still paper by default.
+
+## Hourly study result (`scripts/run_intraday_study.py`, 2024-02 to 2026-12)
+Rules fixed beforehand, no tuning: buy when an hourly bar closes above the previous 10 bars' high,
+above its 35-bar average, with ATR(14) >= 0.40% of price (a large expected move). Next-bar-open
+entry, -1% stop, +2% target, daily loss limit, 15:15 square-off, all through the paper executor
+and risk engine. 50 symbols, point-in-time membership, 698 sessions, 10% position size.
+
+| run | total return | trades | costs (of capital) |
+|---|---|---|---|
+| breakout, net of costs | -52.4% | 3,908 | 26.9% |
+| breakout, **zero costs** | +2.2% | 3,867 | 0% |
+| random entries, same filter and rate (5 seeds) | -54% to -59% | ~4,000 | ~28% |
+| breakout, 2x slippage | -67.4% | 3,947 | 23.6% |
+| NIFTY 50 buy-and-hold, same dates | +13.8% | | |
+
+**Verdict:** there is no tradable edge here. Gross of costs the breakout earns about +2% in nearly
+three years (Sharpe 0.19), a rounding error, and costs of roughly Rs 7 per Rs 100 of capital per
+year turn that into a deep loss. The breakout filter is not better than random entries on the same
+volatile stocks. This matches the cost-hurdle arithmetic: hourly moves are too small for these
+costs. Only about 2.8 years of Yahoo bars, so it is a rough check, not validation.
+
+Not tested: wider targets, holding overnight, event-driven entries, or a lower-cost broker.
