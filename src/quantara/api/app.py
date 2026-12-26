@@ -17,6 +17,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from quantara.data.membership import load_spells, members_on
+from quantara.risk.limits import load_limits
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DATA_DIR = ROOT / "data"
@@ -184,6 +185,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "recent_risk_events": halts,
             "last_run_date": meta.get("last_run_date"),
         }
+
+    @app.get("/api/limits/{profile}")
+    def limits(profile: str) -> dict[str, Any]:
+        if profile not in ("default", "swing"):
+            raise HTTPException(404, f"unknown risk profile {profile!r}")
+        return load_limits(ROOT / "config" / "risk" / f"{profile}.yaml").model_dump(mode="json")
 
     @app.get("/api/runs")
     def runs() -> list[str]:

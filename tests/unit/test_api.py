@@ -83,3 +83,10 @@ def test_universe_has_50(client: TestClient) -> None:
 
 def test_api_is_read_only(client: TestClient) -> None:
     assert client.post("/api/journals/replay/orders", json={}).status_code == 405
+
+
+def test_limits_profiles(client: TestClient) -> None:
+    swing = client.get("/api/limits/swing").json()
+    intraday = client.get("/api/limits/default").json()
+    assert swing["max_open_positions"] > intraday["max_open_positions"]
+    assert client.get("/api/limits/nope").status_code == 404
