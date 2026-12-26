@@ -41,3 +41,11 @@ confirm these tests fail when the engine is wrong.
   trade at all.
 - No volatility-based sizing, sector or correlation limits, or margin modelling.
 - Starting limits are guesses. Tune them only against paper-trading results.
+
+## Broker port (no live trading)
+
+`quantara.paper.port` defines `BrokerPort`. `PaperBrokerAdapter` simulates fills.
+`KiteBrokerAdapter` raises `LiveTradingDisabled` on every call, and `require_paper()` refuses
+any adapter with `is_live = True`. `tests/unit/test_broker_port.py` scans the source tree and
+fails if a `kiteconnect` import or a Kite order endpoint appears anywhere. Real trading would
+need new code, a SEBI compliance review and an explicit decision by the owner.

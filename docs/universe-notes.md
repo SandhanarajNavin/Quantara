@@ -63,3 +63,18 @@ missing stocks. One out-of-sample path, no tuning.
   2021, so a fill would need a hand-built adjustment that we cannot cross-check. Effect: about
   49 of 50 members have data on a typical day, so results are slightly optimistic for HDFC-era
   returns and slightly noisy. Not fixed.
+
+### Update: swap list fully audited, LTIM filled, HDFC and CAIRN still missing
+
+- All 31 swaps are now confirmed against news coverage citing NSE Indices releases (2024-2026
+  included). Only the 2017-05-26 entrant (Vedanta) rests on a single secondary table.
+- **LTIM filled** (2023-07-13 to 2024-09-30, 318 bars) from NSE Bhavcopy with
+  `scripts/backfill_bhavcopy_symbol.py LTIM 2023-07-13 2024-09-30`. Valid only because no split
+  or bonus falls in that window. Dividends are not captured (adj_close = close), so its total
+  return is understated by roughly the dividend yield. The file lives in `data/` (gitignored), so
+  rerun the script on a fresh checkout. Results in the ML and strategy notes were produced before
+  this fill and have not been rerun; the effect is one extra member for 14 months.
+- **HDFC and CAIRN not filled.** The full-format Bhavcopy only exists from about late 2019, so
+  HDFC 2016-2019 stays empty, and 2020-2023 would need a hand-built adjustment for the
+  September 2021 split and bonus history, with no second source to check it. A half-filled,
+  hand-adjusted series is worse than a documented gap. CAIRN left the index before 2016-04.

@@ -9,8 +9,10 @@
 #   2018-09-28, 2019-03-29, 2019-09-27, 2020-03-19 (Yes Bank, accelerated from 03-27),
 #   2020-07-31, 2020-09-25, 2021-03-31, 2022-03-31, 2022-09-30 (one source says 09-29),
 #   2023-07-13 (HDFC merger; one source says 07-12, which is last day vs first day).
+#   2024-2026 rows also confirmed (2024-03-28, 2024-09-30, 2025-03-28, 2025-09-30, 2026-09-30)
+#   by news coverage citing NSE Indices releases; the 2026 press release PDF itself was not found.
 #   Weaker: 2017-05-26 (Grasim out confirmed by NSE circular listing; Vedanta as the entrant
-#   from a secondary table only). 2024-2026 rows rely on the earlier spot-check, not this audit.
+#   from a secondary table only).
 # Pairings (which `out` goes with which `in`) do not affect membership, only the set does.
 # Remaining uncertainty is the exact effective date within about one trading day.
 #
