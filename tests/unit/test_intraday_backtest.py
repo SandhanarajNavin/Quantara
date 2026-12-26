@@ -29,7 +29,12 @@ FREE = CncCostModel(
 NET = CncCostModel(SCHED)
 
 
-def day_bars(day=(2026, 12, 28), closes=None, symbol="AAA", vol=1_000_000):
+def day_bars(
+    day: tuple[int, int, int] = (2026, 12, 28),
+    closes: list[float] | None = None,
+    symbol: str = "AAA",
+    vol: int = 1_000_000,
+):
     """Seven hourly bars 09:15..15:15; open of each bar = previous close."""
     closes = closes or [100.0] * 7
     out, prev = [], closes[0]
