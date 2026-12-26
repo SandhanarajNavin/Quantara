@@ -3,7 +3,12 @@
 Research and paper-trading platform for **Indian equity swing trading** (NSE, CNC delivery,
 long-only, daily bars). It never places real orders and has no live-trading switch.
 
-Status: **risk engine done** ([docs/risk-notes.md](docs/risk-notes.md));
+Status: **paper platform end to end** (200 tests passing). Paper executor, hourly intraday
+backtester, daily Prefect pipeline, veto-only agents, read-only FastAPI (`src/quantara/api`) and a
+Next.js dashboard (`web/`) are in. See [docs/pipeline-agents-notes.md](docs/pipeline-agents-notes.md)
+and [docs/intraday-notes.md](docs/intraday-notes.md). Run the dashboard with
+`uvicorn quantara.api.app:app --port 8000` and `cd web && npm install && npm run dev`.
+Earlier: **risk engine done** ([docs/risk-notes.md](docs/risk-notes.md));
 point-in-time universe done ([docs/universe-notes.md](docs/universe-notes.md));
 phase 4 is walk-forward ML, see [docs/ml-notes.md](docs/ml-notes.md);
 phase 3 is features + baseline strategies, see [docs/strategy-notes.md](docs/strategy-notes.md);
