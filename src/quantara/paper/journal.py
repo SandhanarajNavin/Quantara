@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS fills (
 CREATE TABLE IF NOT EXISTS equity (
     ts TEXT PRIMARY KEY, cash REAL, positions_value REAL, equity REAL);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, ts TEXT, kind TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
@@ -77,6 +78,22 @@ class PaperJournal:
             "INSERT INTO events (ts,kind,detail) VALUES (?,?,?)", (ts.isoformat(), kind, detail)
         )
         self.db.commit()
+
+    def get_meta(self, key: str) -> str | None:
+        row = self.db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        return None if row is None else str(row["value"])
+
+    def set_meta(self, key: str, value: str) -> None:
+        self.db.execute("INSERT OR REPLACE INTO meta (key,value) VALUES (?,?)", (key, value))
+        self.db.commit()
+
+    def fills_in_order(self) -> list[dict]:
+        cur = self.db.execute("SELECT * FROM fills ORDER BY id ASC")
+        return [dict(r) for r in cur.fetchall()]
+
+    def events_of(self, kind: str) -> list[dict]:
+        cur = self.db.execute("SELECT * FROM events WHERE kind=? ORDER BY id ASC", (kind,))
+        return [dict(r) for r in cur.fetchall()]
 
     def rows(self, table: str, limit: int = 500) -> list[dict]:
         if table not in {"orders", "fills", "equity", "events"}:
